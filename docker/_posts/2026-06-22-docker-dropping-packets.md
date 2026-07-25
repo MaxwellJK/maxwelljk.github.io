@@ -83,7 +83,7 @@ I pinpointed the exact version of Docker (28.2.0) that was introducing the chang
 
 According to robmry's comment, Docker 28.2.0 added `allow-direct-routing` as well as `com.docker.network.bridge.gateway_mode_ipv4` (and version matched with my findings).
 
-From there it was easy: Docker doc pages were explaining everything and in order to access all the ports without publishing them in when deploying a new container I needed to add this option when creating my network:
+From there it was easy: <a href="https://docs.docker.com/engine/network/port-publishing/" target="_blank">Docker doc page</a> was explaining everything and in order to access all the ports without publishing them in when deploying a new container I needed to add this option when creating my network:
 
 ~~~yaml
 networks:
