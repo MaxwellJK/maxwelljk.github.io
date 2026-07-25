@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Docker dropping packets and troubleshooting
+title: Docker dropping packets when accessing containers
 description: >
   Troubleshooting docker connectivity...
 sitemap: false
@@ -21,7 +21,7 @@ Maybe the issue is with the container. I tried again, but went for something sim
 
 Browser on mac, on phone, ssh on mac, on other containers: timeout!
 
-###### Claude, come to the rescue!
+###### Claude, come to the rescue
 
 Not going to lie, after looking and realising nothing was wrong in my configuration I turned to AI asking Claude to help me debug the issue.
 
@@ -71,4 +71,27 @@ sudo systemctl restart docker
 ~~~
 
 One of them, not both.
-Even after reboot, solution is persisted and docker services are accessible by their IP!
+Even after reboot, solution is persisted and docker services are accessible by their IP as long as each container is publishing ports.
+
+###### But the old style always wins!
+
+The resolution was not complete in my mind: I was not ok with publishing all the ports! I did not want to go crazy when the same port was used by multiple containers.
+
+So I went back to my old friend Google and started doing some manual investigation.
+
+I pinpointed the exact version of Docker (28.2.0) that was introducing the change (althogh I stil was not sure what the change was) and then somehow I found a lead on <a href="https://www.reddit.com/r/docker/comments/1l0wiee/cannot_access_docker_bridge_network_anymore_since/" target="_blank">Reddit</a>.
+
+According to robmry's comment, Docker 28.2.0 added `allow-direct-routing` as well as `com.docker.network.bridge.gateway_mode_ipv4` (and version matched with my findings).
+
+From there it was easy: Docker doc pages were explaining everything and in order to access all the ports without publishing them in when deploying a new container I needed to add this option when creating my network:
+
+~~~yaml
+networks:
+  my_network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: nat-unprotected
+~~~
+
+Now everything works as expected, even after reboots without any weird solution Claude was offering.
+Brain 1 - 0 AI
